@@ -1,3 +1,23 @@
+INSERT INTO understanding_joins_1 (ID)
+VALUES
+    (1),
+    (2),
+    (3),
+    (4),
+    (5),
+    (NULL),
+    (1);
+
+
+INSERT INTO understanding_joins_2 (ID)
+VALUES
+    (1),
+    (2),
+    (NULL),
+    (1);
+
+
+
 Select * from understanding_joins_1 as a
 inner join 
 understanding_joins_2 as b 
@@ -38,9 +58,19 @@ understanding_joins_2 as b
 Select * from understanding_joins_1 as a
 NATURAL JOIN
 understanding_joins_1 as b 
-on a.ID = b.ID
+on a.ID = b.ID  -- 
 
 
 Select  * from understanding_joins_1
 intersect 
-Select * from understanding_joins_2;
+Select * from understanding_joins_2; --null are returned too
+
+
+Select  * from understanding_joins_1
+union
+Select * from understanding_joins_2; --null are returned too
+
+
+Select  * from understanding_joins_1
+union all
+Select * from understanding_joins_2; --null are returned too
