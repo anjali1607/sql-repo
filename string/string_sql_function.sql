@@ -107,12 +107,21 @@ FROM dbo.customer;
 -- CONCAT (element(separator), column1, columns 2)
 SELECT CONCAT_WS(' ', NULLIF(TRIM(first_name), ''), NULLIF(TRIM(last_name), '')) AS full_name -- joins with delimiter and skips NULLs
 FROM dbo.customer;
+SELECT CONCAT_WS(' ', TRIM(first_name), TRIM(last_name)) AS full_name -- joins with delimiter and skips NULLs
+FROM dbo.customer;
+
+SELECT CONCAT_WS(',', TRIM(first_name), TRIM(last_name)) AS full_name
+FROM dbo.customer;
+
 
 -- return all values in 1 single row
 SELECT STRING_AGG(TRIM(first_name), ', ') WITHIN GROUP (ORDER BY order_id) AS customer_list -- aggregates rows into one delimited string
 FROM dbo.customer
 WHERE NULLIF(TRIM(first_name), '') IS NOT NULL;
 
+
+select * FROM dbo.customer;
+--# turns 1 row into multiple row 
 SELECT c.order_id, s.value AS token, s.ordinal -- splits delimited string into rows with 1-based ordinal (SQL Server 2022+)
 FROM dbo.customer AS c
 CROSS APPLY STRING_SPLIT(TRIM(c.first_name), '-', 1) AS s
@@ -125,32 +134,17 @@ SELECT order_total, FORMAT(order_total, 'N3') AS formatted_amt -- formats values
 FROM dbo.customer;
 
 
-SELECT order_total, STR(order_total, 7, 8) AS str_amt -- legacy numeric-to-string with width and decimals
+SELECT STR(order_total, 7, 8) AS str_amt -- legacy numeric-to-string with width and decimals
 FROM dbo.customer;
 
 -- return [PRIYA]
 SELECT QUOTENAME(TRIM(first_name)) AS bracketed_name -- wraps identifier/token safely in delimiters
 FROM dbo.customer;
 
+
+select * from customer;
+--Does not add outer quotes: Unlike QUOTENAME()
 SELECT STRING_ESCAPE(TRIM(first_name), 'json') AS json_safe_name -- escapes special characters for JSON
 FROM dbo.customer;
-
-SELECT order_id, ASCII(LEFT(TRIM(first_name), 1)) AS first_ascii -- returns ASCII code (0-255) for first char
+SELECT '{"first_name":"' + STRING_ESCAPE(TRIM(first_name), 'json') + '"}' AS json_payload
 FROM dbo.customer;
-
-SELECT order_id, UNICODE(LEFT(N'?' + TRIM(first_name), 1)) AS first_unicode -- returns Unicode code point for NCHAR/NVARCHAR
-FROM dbo.customer;
-
-SELECT CHAR(65) AS char_from_code -- converts ASCII code back to character
-FROM dbo.customer;
-
-SELECT NCHAR(2309) AS nchar_from_code -- converts Unicode code point back to NCHAR
-FROM dbo.customer;
-
-SELECT order_id, SOUNDEX(TRIM(last_name)) AS name_soundex -- generates 4-char phonetic code for English-like names
-FROM dbo.customer;
-
-SELECT DIFFERENCE(TRIM(first_name), 'Priya') AS phonetic_score -- compares SOUNDEX similarity on 0-4 scale
-FROM dbo.customer;
-
-
